@@ -19,7 +19,6 @@ export function ProjectIcon({ name, logoPath, className }: { name: string; logoP
       {showLogo ? (
         // eslint-disable-next-line @next/next/no-img-element -- small, already cached by the storage CDN
         <img
-          // An image that failed before hydration never fires onError, so check once on mount too.
           ref={(img) => {
             if (img?.complete && img.naturalWidth === 0) setFailed(logoPath);
           }}
