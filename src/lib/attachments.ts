@@ -66,8 +66,8 @@ export async function signedUrls(paths: string[]) {
   return new Map(data.filter((d) => d.signedUrl && d.path).map((d) => [d.path!, d.signedUrl!] as const));
 }
 
-export async function removeFiles(paths: string[]) {
+export async function removeFiles(paths: string[], bucket = BUCKET) {
   if (!paths.length) return;
-  const { error } = await createAdminClient().storage.from(BUCKET).remove(paths);
+  const { error } = await createAdminClient().storage.from(bucket).remove(paths);
   if (error) console.error("Attachment cleanup failed", error.name); // ponytail: orphans stay in the bucket; add a sweep job if this ever logs
 }

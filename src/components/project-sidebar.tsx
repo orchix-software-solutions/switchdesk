@@ -6,12 +6,13 @@ import { usePathname } from "next/navigation";
 import { Check, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import { selectProject } from "@/app/(dashboard)/actions";
 import { NAV_ITEMS } from "@/components/app-nav";
+import { ProjectIcon } from "@/components/project-icon";
 import { ProfileMenu } from "@/components/profile-menu";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cn, initials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-type Project = { id: string; name: string };
+type Project = { id: string; name: string; logo_path: string | null };
 
 export function ProjectSidebar({
   projects,
@@ -125,15 +126,16 @@ export function ProjectSidebar({
                       active ? (collapsed ? "text-accent" : "bg-accent/10 text-accent") : collapsed ? "text-ink" : "text-ink hover:bg-ground",
                     )}
                   >
-                    <span
-                      aria-hidden
+                    <ProjectIcon
+                      name={p.name}
+                      logoPath={p.logo_path}
                       className={cn(
-                        "grid size-7 shrink-0 place-items-center rounded-control text-[11px] font-semibold transition-colors",
-                        active ? "bg-accent text-on-accent" : "bg-line/60 text-muted group-hover:bg-line group-hover:text-ink",
+                        "size-7 text-[11px] transition-colors",
+                        !active && "bg-line/60 text-muted group-hover:bg-line group-hover:text-ink",
+                        // A logo has no solid colour to mark the picked project when collapsed.
+                        active && collapsed && p.logo_path && "outline-2 outline-accent",
                       )}
-                    >
-                      {initials(p.name)}
-                    </span>
+                    />
                     <span className={cn("min-w-0 flex-1 truncate", fade(collapsed))}>{p.name}</span>
                     {active && <Check className={cn("size-4 shrink-0", fade(collapsed))} aria-hidden />}
                   </button>

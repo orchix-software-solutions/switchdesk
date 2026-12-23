@@ -1,14 +1,16 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { zodFields } from "@/lib/api-auth";
 import { generateApiKey, generateApiSecret } from "@/lib/credentials";
-import { removeFiles } from "@/lib/attachments";
+import { readFile, removeFiles } from "@/lib/attachments";
 import { setCurrentProject } from "@/lib/current-project";
 import type { FormState } from "@/lib/form";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getOwnerId } from "@/lib/supabase/server";
+import { LOGO_TOO_LARGE, MAX_LOGO_BYTES } from "@/lib/utils";
 
 const text = (min: number, max: number) =>
   z
@@ -81,6 +83,50 @@ export async function updateProject(_: FormState, fd: FormData): Promise<FormSta
   return { done: true, values };
 }
 
+/** Saves the file in "logo", or removes the current logo if there is none. */
+export async function setProjectLogo(fd: FormData): Promise<{ error?: string }> {
+  const id = projectId.safeParse(str(fd, "id"));
+  if (!id.success) return { error: NOT_FOUND };
+  const file = fd.get("logo");
+  let logo: { type: string; bytes: Uint8Array } | null = null;
+  if (file instanceof File) {
+    if (file.size > MAX_LOGO_BYTES) return { error: LOGO_TOO_LARGE };
+    const ready = await readFile(file);
+    if (!ready.ok || !ready.file.type.startsWith("image/")) return { error: "Use a PNG, JPEG, WebP or GIF image." };
+    logo = ready.file;
+  }
+  if (!(await getOwnerId())) return { error: SESSION };
+
+  try {
+    // Read as the signed-in owner, so another account's project is never found.
+    const { data: project, error: readError } = await (await createClient())
+      .from("projects")
+      .select("id, logo_path")
+      .eq("id", id.data)
+      .maybeSingle();
+    if (readError) throw readError;
+    if (!project) return { error: NOT_FOUND };
+
+    const admin = createAdminClient();
+    const path = logo && `${project.id}/${randomUUID()}`;
+    if (logo && path) {
+      const upload = await admin.storage.from("logos").upload(path, logo.bytes, { contentType: logo.type, cacheControl: "31536000" });
+      if (upload.error) throw upload.error;
+    }
+    const { error } = await admin.from("projects").update({ logo_path: path }).eq("id", project.id);
+    if (error) {
+      if (path) await removeFiles([path], "logos");
+      throw error;
+    }
+    if (project.logo_path) await removeFiles([project.logo_path], "logos");
+  } catch (error) {
+    console.error("set logo failed", (error as { code?: string }).code ?? "unknown");
+    return { error: "We could not save the logo. Try again." };
+  }
+  refresh();
+  return {};
+}
+
 export async function deleteProject(input: { projectId: string; confirm: string }): Promise<{ error?: string }> {
   const parsed = z.object({ projectId, confirm: z.string() }).safeParse(input);
   if (!parsed.success) return { error: NOT_FOUND };
@@ -90,7 +136,7 @@ export async function deleteProject(input: { projectId: string; confirm: string 
     const supabase = await createClient();
     const { data: project, error: readError } = await supabase
       .from("projects")
-      .select("name")
+      .select("name, logo_path")
       .eq("id", parsed.data.projectId)
       .maybeSingle();
     if (readError) throw readError;
@@ -103,6 +149,7 @@ export async function deleteProject(input: { projectId: string; confirm: string 
     if (error) throw error;
     if (!data.length) return { error: NOT_FOUND };
     await removeFiles(files.data.map((f) => f.path));
+    if (project.logo_path) await removeFiles([project.logo_path], "logos");
   } catch (error) {
     console.error("delete project failed", (error as { code?: string }).code ?? "unknown");
     return { error: "We could not delete the project. Nothing was deleted. Try again." };

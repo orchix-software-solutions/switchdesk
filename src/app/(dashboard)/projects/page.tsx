@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { FolderPlus } from "lucide-react";
+import { ProjectIcon } from "@/components/project-icon";
 import { EmptyState, ErrorState } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
-import { formatUtc, initials } from "@/lib/utils";
+import { formatUtc } from "@/lib/utils";
 import { getSecrets, lastUsed } from "./queries";
 
 export const metadata = { title: "Projects" };
@@ -11,7 +12,7 @@ export const metadata = { title: "Projects" };
 export default async function Page() {
   const { data: projects, error } = await (await createClient())
     .from("projects")
-    .select("id, name, description, tickets(count)")
+    .select("id, name, description, logo_path, tickets(count)")
     .eq("tickets.status", "open")
     .order("created_at", { ascending: false });
 
@@ -57,9 +58,7 @@ export default async function Page() {
                   href={`/projects/${p.id}`}
                   className="flex h-full min-h-44 flex-col gap-3 rounded-panel border border-line bg-surface p-4 transition-colors hover:border-control"
                 >
-                  <span aria-hidden className="grid size-10 place-items-center rounded-control bg-accent text-label font-semibold text-on-accent">
-                    {initials(p.name)}
-                  </span>
+                  <ProjectIcon name={p.name} logoPath={p.logo_path} />
                   <span className="grid min-w-0 gap-0.5">
                     <span className="truncate text-label text-ink">{p.name}</span>
                     {p.description && <span className="line-clamp-2 break-words text-support text-muted">{p.description}</span>}

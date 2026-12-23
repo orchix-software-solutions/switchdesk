@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition } from "react";
-import { createProject, deleteProject, setNewTicketEmails, updateProject } from "@/app/(dashboard)/projects/actions";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import { createProject, deleteProject, setNewTicketEmails, setProjectLogo, updateProject } from "@/app/(dashboard)/projects/actions";
 import { Field } from "@/components/field";
+import { ProjectIcon } from "@/components/project-icon";
 import { SecretScreen } from "@/components/projects/connect";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ import { FieldError, Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/sonner";
 import { call } from "@/lib/call";
+import { LOGO_TOO_LARGE, MAX_LOGO_BYTES } from "@/lib/utils";
 
 const UNKNOWN = "We could not confirm whether the project was deleted. Reload the page and check before trying again.";
 
@@ -90,6 +92,56 @@ export function EditProjectForm({ id, name, description }: { id: string; name: s
         {pending ? "Saving…" : "Save changes"}
       </Button>
     </form>
+  );
+}
+
+export function ProjectLogo({ projectId, name, logoPath }: { projectId: string; name: string; logoPath: string | null }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string>();
+  const [pending, start] = useTransition();
+
+  function save(file: File | null) {
+    setError(undefined);
+    if (file && file.size > MAX_LOGO_BYTES) return setError(LOGO_TOO_LARGE);
+    const fd = new FormData();
+    fd.set("id", projectId);
+    if (file) fd.set("logo", file);
+    start(async () => {
+      const result = await call(() => setProjectLogo(fd));
+      if (result.error) return setError(result.error);
+      toast.success(file ? "Logo saved" : "Logo removed", file ? "It now shows across the dashboard." : "The project's initials show instead.");
+    });
+  }
+
+  return (
+    <section aria-label="Logo" className="flex max-w-lg items-center gap-4">
+      <ProjectIcon name={name} logoPath={logoPath} className="size-16 text-section" />
+      <div className="grid gap-2">
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={input}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            aria-label="Logo file"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = ""; // lets the same file be picked again after an error
+              if (file) save(file);
+            }}
+          />
+          <Button type="button" variant="secondary" disabled={pending} onClick={() => input.current?.click()}>
+            {pending ? "Saving…" : logoPath ? "Replace logo" : "Upload logo"}
+          </Button>
+          {logoPath && (
+            <Button type="button" variant="ghost" disabled={pending} onClick={() => save(null)}>
+              Remove
+            </Button>
+          )}
+        </div>
+        {error ? <FieldError>{error}</FieldError> : <p className="text-support text-muted">PNG, JPEG, WebP or GIF, up to 2 MB. Square works best.</p>}
+      </div>
+    </section>
   );
 }
 

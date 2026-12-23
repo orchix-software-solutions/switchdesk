@@ -8,6 +8,7 @@ One dashboard and one public API for running several projects. Each connected pr
 
 - **Shared inbox:** tickets from every project in one list, with filters, search, status, priority, replies and internal notes.
 - **Feature switches:** a grid of features and projects. Each feature is on, off or not added per project.
+- **Project logos:** upload one per project, or its initials show instead.
 - **Public API:** create tickets, attach files and read features, with per-project credentials.
 - **Email (optional):** new-ticket alerts, confirmations, replies and resolved/closed notices.
 - **Isolation:** each account sees only its own projects, and each credential reaches only its own project.

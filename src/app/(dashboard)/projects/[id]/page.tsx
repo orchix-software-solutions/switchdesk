@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ConnectPanel } from "@/components/projects/connect";
 import { ProjectTabs } from "@/components/projects/tabs";
-import { DeleteProject, EditProjectForm, NewTicketEmails } from "@/components/projects/forms";
+import { ProjectIcon } from "@/components/project-icon";
+import { DeleteProject, EditProjectForm, NewTicketEmails, ProjectLogo } from "@/components/projects/forms";
 import { EmptyState, ErrorState } from "@/components/states";
 import { buttonVariants } from "@/components/ui/button";
 import { TabsContent } from "@/components/ui/tabs";
@@ -23,7 +24,7 @@ export default async function Page({
   const supabase = await createClient();
 
   const [project, open, total] = await Promise.all([
-    supabase.from("projects").select("id, name, description, api_key, notify_new_tickets").eq("id", id.data).maybeSingle(),
+    supabase.from("projects").select("id, name, description, api_key, notify_new_tickets, logo_path").eq("id", id.data).maybeSingle(),
     supabase.from("tickets").select("id", { count: "exact", head: true }).eq("project_id", id.data).eq("status", "open"),
     supabase.from("tickets").select("id", { count: "exact", head: true }).eq("project_id", id.data),
   ]);
@@ -51,7 +52,10 @@ export default async function Page({
         <Link href="/projects" className="inline-flex min-h-11 items-center text-support text-muted underline underline-offset-4 md:min-h-0">
           All projects
         </Link>
-        <h1 className="break-words text-page-title">{p.name}</h1>
+        <div className="flex items-center gap-3">
+          <ProjectIcon name={p.name} logoPath={p.logo_path} />
+          <h1 className="min-w-0 break-words text-page-title">{p.name}</h1>
+        </div>
         {p.description && <p className="text-body text-muted">{p.description}</p>}
       </div>
       <ProjectTabs>
@@ -93,6 +97,7 @@ export default async function Page({
           />
         </TabsContent>
         <TabsContent value="settings" className="grid gap-8">
+          <ProjectLogo projectId={p.id} name={p.name} logoPath={p.logo_path} />
           <EditProjectForm id={p.id} name={p.name} description={p.description ?? ""} />
           <NewTicketEmails projectId={p.id} on={p.notify_new_tickets} />
           <DeleteProject id={p.id} name={p.name} ticketCount={totalCount} />

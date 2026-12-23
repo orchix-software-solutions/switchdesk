@@ -87,6 +87,7 @@ select test.expect('A cannot change owner_id', 'authenticated', 'UA', $q$update 
 select test.expect('A cannot change api_key', 'authenticated', 'UA', $q$update public.projects set api_key = 'sd_key_' || repeat('f', 64) where id = '{PA}'$q$, 'err:42501');
 select test.expect('A cannot change project id', 'authenticated', 'UA', $q$update public.projects set id = gen_random_uuid() where id = '{PA}'$q$, 'err:42501');
 select test.expect('A cannot change last_ticket_number', 'authenticated', 'UA', $q$update public.projects set last_ticket_number = 0 where id = '{PA}'$q$, 'err:42501');
+select test.expect('A cannot write logo_path directly', 'authenticated', 'UA', $q$update public.projects set logo_path = 'x' where id = '{PA}'$q$, 'err:42501');
 select test.expect('A cannot change created_at', 'authenticated', 'UA', $q$update public.projects set created_at = now() where id = '{PA}'$q$, 'err:42501');
 
 select test.expect('B cannot read A tickets', 'authenticated', 'UB', $q$select * from public.tickets where id = '{TA}'$q$, 'rows:0');

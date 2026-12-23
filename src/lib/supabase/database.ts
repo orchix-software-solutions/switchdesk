@@ -15,6 +15,7 @@ export type Database = {
           api_key: string;
           last_ticket_number: number;
           notify_new_tickets: boolean;
+          logo_path: string | null;
           created_at: string;
         };
         Insert: {
@@ -25,12 +26,14 @@ export type Database = {
           api_key: string;
           last_ticket_number?: number;
           notify_new_tickets?: boolean;
+          logo_path?: string | null;
           created_at?: string;
         };
         Update: {
           name?: string;
           description?: string | null;
           notify_new_tickets?: boolean;
+          logo_path?: string | null;
         };
         Relationships: [];
       };

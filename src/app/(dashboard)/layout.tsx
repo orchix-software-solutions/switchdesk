@@ -13,7 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!data?.claims) redirect("/login");
 
   // A failed load shows an empty sidebar; each page reports its own load errors.
-  const { data: projects } = await supabase.from("projects").select("id, name").order("name").order("id");
+  const { data: projects } = await supabase.from("projects").select("id, name, logo_path").order("name").order("id");
   const current = await pickCurrent(projects ?? []);
   const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "1";
 
