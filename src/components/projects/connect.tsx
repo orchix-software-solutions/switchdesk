@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Copy } from "lucide-react";
 import { checkConnection, replaceSecret } from "@/app/(dashboard)/projects/actions";
+import { AiSetup } from "@/components/projects/ai-setup";
+import { CopyButton } from "@/components/projects/copy-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +19,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/label";
-import { toast } from "@/components/ui/sonner";
 import { call } from "@/lib/call";
 
 const UNKNOWN = "We could not confirm whether the secret was replaced. Reload this page and check before trying again.";
@@ -28,27 +28,6 @@ const curlFor = (baseUrl: string, secret: string) =>
   -H "Authorization: Bearer ${secret}" \\
   -H "Content-Type: application/json" \\
   -d '{"subject":"My first ticket","message":"Sent from curl","requester":{"email":"test@example.com"}}'`;
-
-function CopyButton({ value, what }: { value: string; what: string }) {
-  return (
-    <Button
-      type="button"
-      variant="secondary"
-      size="sm"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(value);
-          toast.success("Copied", `The ${what} is on your clipboard.`);
-        } catch {
-          toast.error("Could not copy", `Select the ${what} and copy it yourself.`);
-        }
-      }}
-    >
-      <Copy aria-hidden />
-      Copy<span className="sr-only"> {what}</span>
-    </Button>
-  );
-}
 
 function Block({ label, value, what, pre }: { label: string; value: string; what: string; pre?: boolean }) {
   return (
@@ -115,6 +94,7 @@ function Waiting({ projectId, linkReady, replaced }: { projectId: string; linkRe
 
 export function SecretScreen({
   projectId,
+  projectName,
   apiKey,
   baseUrl,
   secret,
@@ -122,6 +102,7 @@ export function SecretScreen({
   onDone,
 }: {
   projectId: string;
+  projectName: string;
   apiKey: string;
   baseUrl: string;
   secret: string;
@@ -143,6 +124,7 @@ export function SecretScreen({
       <Block label="API secret (server only)" value={secret} what="secret" />
       <Block label="API key (safe in browser code)" value={apiKey} what="key" />
       <Block label="Try it" value={curlFor(baseUrl, secret)} what="command" pre />
+      {!replaced && <AiSetup projectName={projectName} baseUrl={baseUrl} />}
       <Waiting projectId={projectId} linkReady={saved} replaced={replaced} />
       <label className="flex min-h-11 items-center gap-3 text-label text-ink">
         <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} className="size-5 accent-accent" />
@@ -157,6 +139,7 @@ export function SecretScreen({
 
 export function ConnectPanel({
   projectId,
+  projectName,
   apiKey,
   baseUrl,
   lastFour,
@@ -165,6 +148,7 @@ export function ConnectPanel({
   expiringNote,
 }: {
   projectId: string;
+  projectName: string;
   apiKey: string;
   baseUrl: string;
   lastFour: string | null;
@@ -181,6 +165,7 @@ export function ConnectPanel({
         </Link>{" "}
         for endpoints, errors and code you can copy.
       </p>
+      <AiSetup projectName={projectName} baseUrl={baseUrl} />
       <Block label="API key (safe in browser code)" value={apiKey} what="key" />
       <div className="grid gap-1">
         <span className="text-label text-ink">API secret (server only)</span>
@@ -192,12 +177,12 @@ export function ConnectPanel({
       </div>
       <Block label="Try it (replace $SWITCHDESK_SECRET with your secret)" value={curlFor(baseUrl, "$SWITCHDESK_SECRET")} what="command" pre />
       {!lastUsedAt && <Waiting projectId={projectId} linkReady replaced={false} />}
-      <ReplaceSecret projectId={projectId} apiKey={apiKey} baseUrl={baseUrl} />
+      <ReplaceSecret projectId={projectId} projectName={projectName} apiKey={apiKey} baseUrl={baseUrl} />
     </div>
   );
 }
 
-function ReplaceSecret({ projectId, apiKey, baseUrl }: { projectId: string; apiKey: string; baseUrl: string }) {
+function ReplaceSecret({ projectId, projectName, apiKey, baseUrl }: { projectId: string; projectName: string; apiKey: string; baseUrl: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [expireNow, setExpireNow] = useState(false);
@@ -230,7 +215,7 @@ function ReplaceSecret({ projectId, apiKey, baseUrl }: { projectId: string; apiK
               <DialogTitle>Your new API secret</DialogTitle>
               <DialogDescription>Put it in your project before you close this.</DialogDescription>
             </DialogHeader>
-            <SecretScreen projectId={projectId} apiKey={apiKey} baseUrl={baseUrl} secret={secret} replaced onDone={close} />
+            <SecretScreen projectId={projectId} projectName={projectName} apiKey={apiKey} baseUrl={baseUrl} secret={secret} replaced onDone={close} />
           </>
         ) : (
           <>

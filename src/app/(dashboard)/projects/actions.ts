@@ -52,7 +52,7 @@ export async function createProject(_: FormState, fd: FormData): Promise<FormSta
     });
     if (error) throw error;
     await setCurrentProject(data.id).catch(() => {}); // never lose the one-time secret over a cookie
-    return { done: true, projectId: data.id, apiKey: data.api_key, secret };
+    return { done: true, projectId: data.id, projectName: data.name, apiKey: data.api_key, secret };
   } catch (error) {
     console.error("create_project failed", (error as { code?: string }).code ?? "unknown");
     return { error: "We could not create the project. Nothing was saved. Try again.", values };

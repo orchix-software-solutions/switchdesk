@@ -84,6 +84,7 @@ export default async function Page({
         <TabsContent value="connect">
           <ConnectPanel
             projectId={p.id}
+            projectName={p.name}
             apiKey={p.api_key}
             baseUrl={siteUrl()}
             lastFour={current?.last_four ?? null}

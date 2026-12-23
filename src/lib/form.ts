@@ -4,6 +4,7 @@ export type FormState = {
   values?: Record<string, string>;
   done?: boolean;
   projectId?: string;
+  projectName?: string;
   apiKey?: string;
   secret?: string;
 };

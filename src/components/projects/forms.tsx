@@ -55,6 +55,7 @@ export function NewProjectForm({ baseUrl }: { baseUrl: string }) {
           {connect && (
             <SecretScreen
               projectId={state.projectId!}
+              projectName={state.projectName!}
               apiKey={state.apiKey!}
               baseUrl={baseUrl}
               secret={state.secret!}
