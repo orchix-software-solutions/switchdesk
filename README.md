@@ -117,4 +117,5 @@ scripts               Database and API integration tests
 3. Add the environment variables for Production, with `NEXT_PUBLIC_SITE_URL` set to the live URL.
 4. In Supabase Auth, set the site URL, the redirect URL (`<site>/**`), sign-ups turned off, a minimum password length of 10, email confirmations and the templates from `supabase/templates`. `supabase/config.jsonc` lists these settings.
 5. Configure custom SMTP in Supabase. The built-in email service is rate-limited and not meant for production.
-6. Deploy, then test on the live URL: log in, create a project, send the `curl` ticket and find it in the inbox.
+6. Set `regions` in `vercel.json` to the Vercel region nearest your Supabase database. It is `bom1` (Mumbai) here; a distant region makes every page slow.
+7. Deploy, then test on the live URL: log in, create a project, send the `curl` ticket and find it in the inbox.

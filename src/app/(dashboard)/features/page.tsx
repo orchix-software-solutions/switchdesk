@@ -7,15 +7,8 @@ export const metadata = { title: "Features" };
 
 const PAGE = 1000;
 
-export default async function Page() {
-  const supabase = await createClient();
-  const [projects, features] = await Promise.all([
-    supabase.from("projects").select("id, name").order("name").order("id"),
-    supabase.from("features").select("*").order("name").order("id"),
-  ]);
-
+async function loadLinks(supabase: Awaited<ReturnType<typeof createClient>>) {
   const links = [];
-  let failed = false;
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from("project_features")
@@ -23,15 +16,21 @@ export default async function Page() {
       .order("project_id")
       .order("feature_id")
       .range(from, from + PAGE - 1);
-    if (error || !data) {
-      failed = true;
-      break;
-    }
+    if (error || !data) return null;
     links.push(...data);
-    if (data.length < PAGE) break;
+    if (data.length < PAGE) return links;
   }
+}
 
-  if (projects.error || features.error || failed || !projects.data || !features.data) {
+export default async function Page() {
+  const supabase = await createClient();
+  const [projects, features, links] = await Promise.all([
+    supabase.from("projects").select("id, name").order("name").order("id"),
+    supabase.from("features").select("*").order("name").order("id"),
+    loadLinks(supabase),
+  ]);
+
+  if (projects.error || features.error || !links || !projects.data || !features.data) {
     return (
       <ErrorState
         title="Could not load features"
