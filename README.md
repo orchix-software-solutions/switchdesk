@@ -17,7 +17,7 @@ One dashboard and one public API for running several projects. Each connected pr
 You need [Bun](https://bun.sh) and a Supabase project.
 
 ```bash
-git clone https://github.com/paritbhardwaj019/switchdesk.git
+git clone https://github.com/orchix-software-solutions/switchdesk.git
 cd switchdesk
 bun install
 cp .env.example .env.local   # then fill in the values below
