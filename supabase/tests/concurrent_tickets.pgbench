@@ -1,0 +1,2 @@
+insert into public.tickets (project_id, subject, message, requester_email)
+values ('c1000000-0000-0000-0000-000000000001', 'Concurrent ticket', 'm', 'c@example.com');

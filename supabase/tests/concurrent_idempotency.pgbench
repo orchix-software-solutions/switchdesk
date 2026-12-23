@@ -1,0 +1,3 @@
+insert into public.tickets (project_id, subject, message, requester_email, idempotency_key)
+values ('c1000000-0000-0000-0000-000000000001', 'Same key', 'm', 'c@example.com', 'same-key')
+on conflict (project_id, idempotency_key) do nothing;
