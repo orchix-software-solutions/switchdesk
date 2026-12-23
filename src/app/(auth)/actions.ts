@@ -32,24 +32,6 @@ function down(error: unknown) {
   return isAuthRetryableFetchError(error);
 }
 
-export async function signUp(_: FormState, fd: FormData): Promise<FormState> {
-  const values = { email: str(fd, "email") };
-  const parsed = z.object({ email, password: newPassword }).safeParse({ ...values, password: str(fd, "password") });
-  if (!parsed.success) return { fields: zodFields(parsed.error), values };
-  try {
-    const { error } = await (await createClient()).auth.signUp(parsed.data);
-    if (error && error.code !== SENT_AGAIN) {
-      if (down(error)) return { error: NETWORK, values };
-      if (error.code === "over_request_rate_limit") return { error: RATE, values };
-      if (error.code === "weak_password") return { fields: { password: "Choose a stronger password." }, values };
-      return { error: "We could not create the account. Try again.", values };
-    }
-  } catch {
-    return { error: NETWORK, values };
-  }
-  return { done: true, values };
-}
-
 export async function logIn(_: FormState, fd: FormData): Promise<FormState> {
   const values = { email: str(fd, "email") };
   const parsed = z

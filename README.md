@@ -26,7 +26,7 @@ bunx supabase db push        # applies supabase/migrations
 bun run dev
 ```
 
-Open http://localhost:3000, sign up, confirm your email and create a project. Its Connect tab shows the credentials and a ready-to-run `curl` command.
+Public sign-up is closed. Add your account in the Supabase dashboard under Authentication > Users, with auto-confirm on. Then open http://localhost:3000, log in and create a project. Its Connect tab shows the credentials and a ready-to-run `curl` command.
 
 You can also apply the migrations by running the files in `supabase/migrations` in order in the Supabase SQL editor.
 
@@ -85,7 +85,7 @@ Each project can make 120 requests per minute. Beyond that the API returns `429`
 ## Project structure
 
 ```
-src/app/(auth)        Sign-up, login and password reset
+src/app/(auth)        Login and password reset
 src/app/(dashboard)   Inbox, projects, features, docs and account
 src/app/api/v1        Public API
 src/components        Interface components
@@ -114,6 +114,6 @@ scripts               Database and API integration tests
 1. Apply the migrations to the production database.
 2. Import the repo in Vercel with the Next.js preset.
 3. Add the environment variables for Production, with `NEXT_PUBLIC_SITE_URL` set to the live URL.
-4. In Supabase Auth, set the site URL, the redirect URL (`<site>/**`), a minimum password length of 10, email confirmations and the templates from `supabase/templates`. `supabase/config.jsonc` lists these settings.
+4. In Supabase Auth, set the site URL, the redirect URL (`<site>/**`), sign-ups turned off, a minimum password length of 10, email confirmations and the templates from `supabase/templates`. `supabase/config.jsonc` lists these settings.
 5. Configure custom SMTP in Supabase. The built-in email service is rate-limited and not meant for production.
-6. Deploy, then test on the live URL: sign up, confirm, create a project, send the `curl` ticket and find it in the inbox.
+6. Deploy, then test on the live URL: log in, create a project, send the `curl` ticket and find it in the inbox.

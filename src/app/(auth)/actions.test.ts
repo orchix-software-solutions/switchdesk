@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { changePassword, forgotPassword, logIn, resetPassword, signUp } from "./actions";
+import { changePassword, forgotPassword, logIn, resetPassword } from "./actions";
 
 const form = (values: Record<string, string>) => {
   const fd = new FormData();
@@ -7,17 +7,13 @@ const form = (values: Record<string, string>) => {
   return fd;
 };
 
-test("sign up rejects short passwords and bad emails and keeps the email", async () => {
-  const state = await signUp({}, form({ email: "not-an-email", password: "short" }));
-  expect(state.fields?.email).toBeDefined();
-  expect(state.fields?.password).toBe("Use at least 10 characters.");
-  expect(state.values?.email).toBe("not-an-email");
-  expect(state.done).toBeUndefined();
-});
-
 test("log in and forgot password validate before calling the server", async () => {
   expect((await logIn({}, form({ email: "a@b.co", password: "" }))).fields?.password).toBeDefined();
   expect((await forgotPassword({}, form({ email: "nope" }))).fields?.email).toBeDefined();
+});
+
+test("a new password needs at least 10 characters", async () => {
+  expect((await resetPassword({}, form({ password: "short", confirm: "short" }))).fields?.password).toBe("Use at least 10 characters.");
 });
 
 test("password change and reset require matching passwords", async () => {
