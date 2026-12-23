@@ -8,10 +8,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const recovery = (await searchParams).type === "recovery";
   return (
     <div className="grid gap-4">
-      <h1 className="text-section text-ink">{recovery ? "This reset link has expired" : "Send a new confirmation link"}</h1>
+      <h1 className="text-section text-ink">{recovery ? "This reset link did not work" : "Send a new confirmation link"}</h1>
       <p className="text-body text-muted">
         {recovery
-          ? "Reset links work once and expire after an hour. Request a new one to continue."
+          ? "Reset links work once, expire after an hour and must be opened in the browser you requested them from. Request a new one to continue."
           : "Confirmation links work once and expire after an hour. If you already confirmed, log in. Otherwise, enter your email for a new link."}
       </p>
       {recovery ? (

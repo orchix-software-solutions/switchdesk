@@ -57,9 +57,9 @@ select test.check('no public function is executable by anon or authenticated',
    and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))));
 
 select test.expect('anon cannot read ' || t, 'anon', null, 'select * from public.' || t, 'err:42501')
-from unnest(array['projects', 'api_secrets', 'tickets', 'features', 'project_features', 'api_usage']) t;
+from unnest(array['projects', 'api_secrets', 'tickets', 'features', 'project_features', 'feature_events', 'api_usage']) t;
 select test.expect('anon cannot write ' || t, 'anon', null, 'delete from public.' || t, 'err:42501')
-from unnest(array['projects', 'api_secrets', 'tickets', 'features', 'project_features', 'api_usage']) t;
+from unnest(array['projects', 'api_secrets', 'tickets', 'features', 'project_features', 'feature_events', 'api_usage']) t;
 
 select test.expect('owner cannot read api_secrets', 'authenticated', 'UA', 'select * from public.api_secrets', 'err:42501');
 select test.expect('owner cannot insert api_secrets', 'authenticated', 'UA',
@@ -280,7 +280,25 @@ select test.expect('A cannot change notify flag on B project', 'authenticated', 
 select test.expect('A deletes own ticket', 'authenticated', 'UA', $q$delete from public.tickets where id = '{TA}'$q$, 'rows:1');
 select test.check('deleting a ticket deletes its replies', (select count(*) = 0 from public.ticket_replies where ticket_id = test.id('TA')));
 
+delete from public.feature_events;
+delete from public.project_features where feature_id = test.id('FA2');
+delete from public.feature_events;
+select test.expect('A adds a feature for history', 'authenticated', 'UA',
+  $q$insert into public.project_features (project_id, feature_id, owner_id, enabled) values ('{PA}', '{FA2}', '{UA}', false)$q$, 'rows:1');
+select test.expect('A switches it on', 'authenticated', 'UA', $q$update public.project_features set enabled = true where feature_id = '{FA2}'$q$, 'rows:1');
+select test.expect('switching to the same state', 'authenticated', 'UA', $q$update public.project_features set enabled = true where feature_id = '{FA2}'$q$, 'rows:1');
+select test.expect('A removes it', 'authenticated', 'UA', $q$delete from public.project_features where feature_id = '{FA2}'$q$, 'rows:1');
+select test.check('history records each real change once, with who made it',
+  (select array_agg(action || ':' || enabled order by action) = array['added:false', 'removed:true', 'switched:true'] and bool_and(actor_id = test.id('UA') and project_id = test.id('PA')) from public.feature_events),
+  (select string_agg(action || ':' || enabled, ',') from public.feature_events));
+select test.expect('A reads own history', 'authenticated', 'UA', 'select * from public.feature_events', 'rows:3');
+select test.expect('B cannot read A history', 'authenticated', 'UB', 'select * from public.feature_events', 'rows:0');
+select test.expect('A cannot erase history', 'authenticated', 'UA', 'delete from public.feature_events', 'err:42501');
+select test.expect('A cannot edit history', 'authenticated', 'UA', 'update public.feature_events set enabled = null', 'err:42501');
+delete from public.feature_events;
+
 select test.expect('A deletes own project', 'authenticated', 'UA', $q$delete from public.projects where id = '{PA2}'$q$, 'rows:1');
+select test.check('deleting a project adds no history noise', (select count(*) = 0 from public.feature_events));
 select test.check('deleting a project deletes tickets, secrets, links and usage',
   (select count(*) = 0 from public.tickets where project_id = test.id('PA2'))
   and (select count(*) = 0 from public.api_secrets where project_id = test.id('PA2'))
@@ -291,6 +309,10 @@ select test.expect('A deletes own feature', 'authenticated', 'UA', $q$delete fro
 select test.check('deleting a feature deletes its links',
   (select count(*) = 0 from public.project_features where feature_id = test.id('FA')));
 select test.expect('A cannot delete B feature link target', 'authenticated', 'UA', $q$delete from public.features where id = '{FB}'$q$, 'rows:0');
+
+select test.check('a deleted feature keeps one history line with its name',
+  (select array_agg(action || ':' || feature_name) = array['deleted:Renamed'] from public.feature_events),
+  (select string_agg(action || ':' || feature_name, ',') from public.feature_events));
 
 delete from auth.users where id = test.id('UB');
 select test.check('deleting a user deletes their projects and features',

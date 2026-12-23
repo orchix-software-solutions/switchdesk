@@ -7,6 +7,7 @@ import { MAX_FILES_PER_REPLY, readFile, removeFiles, signedUrls, storeAttachment
 import { emailConfigured, emailReply, emailStatus } from "@/lib/email";
 import { createClient, getOwnerId } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/database";
+import { MAX_ATTACHMENT_BYTES } from "@/lib/utils";
 import { filtersSchema, likePattern, PRIORITIES, STATUSES } from "./filters";
 
 const LIST_COLUMNS = "id, project_id, number, subject, status, priority, requester_email, created_at";
@@ -141,6 +142,7 @@ export async function replyToTicket(form: FormData) {
 
   const uploads = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   if (uploads.length > MAX_FILES_PER_REPLY) return { ok: false as const, error: `Attach up to ${MAX_FILES_PER_REPLY} files.` };
+  if (uploads.reduce((sum, f) => sum + f.size, 0) > MAX_ATTACHMENT_BYTES) return { ok: false as const, error: "Attach up to 4 MB in total." };
   const files: ReadyFile[] = [];
   for (const upload of uploads) {
     const ready = await readFile(upload);

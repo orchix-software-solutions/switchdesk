@@ -1,9 +1,9 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { MAX_ATTACHMENT_BYTES } from "./utils";
 import { createAdminClient } from "./supabase/admin";
 import type { Tables } from "./supabase/database";
 
-export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 export const MAX_FILES_PER_REPLY = 3;
 const BUCKET = "attachments";
 
@@ -31,7 +31,7 @@ export function cleanName(name: string) {
 export async function readFile(file: File): Promise<{ ok: true; file: ReadyFile } | { ok: false; error: string }> {
   const name = cleanName(file.name);
   if (file.size === 0) return { ok: false, error: `${name} is empty.` };
-  if (file.size > MAX_ATTACHMENT_BYTES) return { ok: false, error: `${name} is over 10 MB.` };
+  if (file.size > MAX_ATTACHMENT_BYTES) return { ok: false, error: `${name} is over 4 MB.` };
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniffType(bytes);
   if (!type) return { ok: false, error: `${name} is not a PNG, JPEG, GIF, WebP image or a PDF.` };

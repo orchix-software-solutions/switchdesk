@@ -3,6 +3,7 @@
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { siteUrl } from "@/app/(dashboard)/projects/queries";
 import { zodFields } from "@/lib/api-auth";
 import type { FormState } from "@/lib/form";
 import { createClient, getOwnerId } from "@/lib/supabase/server";
@@ -59,7 +60,9 @@ export async function forgotPassword(_: FormState, fd: FormData): Promise<FormSt
   const parsed = z.object({ email }).safeParse(values);
   if (!parsed.success) return { fields: zodFields(parsed.error), values };
   try {
-    const { error } = await (await createClient()).auth.resetPasswordForEmail(parsed.data.email);
+    const { error } = await (await createClient()).auth.resetPasswordForEmail(parsed.data.email, {
+      redirectTo: `${siteUrl()}/auth/confirm?type=recovery`,
+    });
     if (error && error.code !== SENT_AGAIN) {
       if (down(error)) return { error: NETWORK, values };
       if (error.code === "over_request_rate_limit") return { error: RATE, values };

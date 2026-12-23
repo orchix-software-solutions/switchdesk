@@ -2,10 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const schema = z.object({
-  token_hash: z.string().min(1).max(512),
-  type: z.enum(["email", "signup", "recovery"]),
-});
+const type = z.enum(["email", "signup", "recovery"]);
+// Supabase's default emails come back with a code; our own templates link here with a token_hash.
+const schema = z.union([
+  z.object({ type, code: z.string().min(1).max(512) }),
+  z.object({ type, token_hash: z.string().min(1).max(512) }),
+]);
 
 export async function GET(request: NextRequest) {
   const params = Object.fromEntries(request.nextUrl.searchParams);
@@ -15,7 +17,8 @@ export async function GET(request: NextRequest) {
   if (!parsed.success) return NextResponse.redirect(expired);
 
   try {
-    const { error } = await (await createClient()).auth.verifyOtp(parsed.data);
+    const { auth } = await createClient();
+    const { error } = "code" in parsed.data ? await auth.exchangeCodeForSession(parsed.data.code) : await auth.verifyOtp(parsed.data);
     if (error) return NextResponse.redirect(expired);
   } catch {
     return NextResponse.redirect(expired);

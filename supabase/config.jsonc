@@ -4,15 +4,12 @@
   "db": { "major_version": 17 },
   "auth": {
     "enable_signup": false,
-    "site_url": "http://localhost:3000",
-    "additional_redirect_urls": ["http://localhost:3000/**"],
+    "site_url": "https://switchdesk-tan.vercel.app",
+    "additional_redirect_urls": ["https://switchdesk-tan.vercel.app/**", "http://localhost:3000/**", "http://localhost:3001/**"],
     "minimum_password_length": 10,
     "email": {
-      "enable_confirmations": true,
-      "template": {
-        "confirmation": { "subject": "Confirm your Switchdesk account", "content_path": "./supabase/templates/confirmation.html" },
-        "recovery": { "subject": "Reset your Switchdesk password", "content_path": "./supabase/templates/recovery.html" }
-      }
+      // Supabase rejects custom templates until the project has custom SMTP, so they are not set here.
+      "enable_confirmations": true
     }
   }
 }

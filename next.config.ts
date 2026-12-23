@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Replies carry up to 3 attachments of 10 MB each.
-    serverActions: { bodySizeLimit: "32mb" },
-    proxyClientMaxBodySize: "32mb",
+    // Replies carry up to 4 MB of attachments.
+    serverActions: { bodySizeLimit: "5mb" },
+    proxyClientMaxBodySize: "5mb",
   },
   turbopack: {
     rules: {

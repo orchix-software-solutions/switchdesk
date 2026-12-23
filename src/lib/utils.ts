@@ -34,6 +34,8 @@ const formatter = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeSt
 
 export const formatUtc = (iso: string) => `${formatter.format(new Date(iso))} UTC`;
 
+// Vercel rejects requests over about 4.5 MB, so this covers all files in one request together.
+export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export const LOGO_TOO_LARGE = "Logos must be 2 MB or smaller.";
 export const logoUrl = (path: string) => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/logos/${path}`;

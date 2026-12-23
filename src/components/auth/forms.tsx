@@ -59,7 +59,7 @@ export function ForgotForm() {
   if (state.done)
     return (
       <Sent title="Check your email">
-        If {state.values?.email} can be used to log in, we sent a link to set a new password. It expires after an hour. If nothing arrives, wait a minute and try again.
+        If {state.values?.email} can be used to log in, we sent a link to set a new password. Open it in this browser within an hour. If nothing arrives, wait a minute and try again.
       </Sent>
     );
   return (

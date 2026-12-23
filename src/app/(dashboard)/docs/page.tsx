@@ -153,7 +153,7 @@ curl ${base}/tickets \\
       <Section id="attachments" title="Attach files">
         <p>
           <C>POST /tickets/&#123;id&#125;/attachments</C> with the secret, using the ticket id returned when you created it. Send one
-          file per request as multipart form data in a field named <C>file</C>. PNG, JPEG, GIF, WebP and PDF up to 10 MB are
+          file per request as multipart form data in a field named <C>file</C>. PNG, JPEG, GIF, WebP and PDF up to 4 MB are
           accepted; the type is checked from the file itself, not its name.
         </p>
         <Code>{`
@@ -169,7 +169,7 @@ curl ${base}/tickets/TICKET_ID/attachments \
   "created_at": "2026-12-18T09:31:02Z"
 }`}</Code>
         <p>
-          Returns <C>201</C>. A ticket from another project returns <C>404</C>, a file over 10 MB returns <C>413</C>, and any
+          Returns <C>201</C>. A ticket from another project returns <C>404</C>, a file over 4 MB returns <C>413</C>, and any
           other file type returns <C>422</C>.
         </p>
       </Section>

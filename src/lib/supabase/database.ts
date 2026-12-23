@@ -183,6 +183,31 @@ export type Database = {
         };
         Relationships: [];
       };
+      feature_events: {
+        Row: {
+          id: string;
+          owner_id: string;
+          feature_id: string;
+          feature_name: string;
+          feature_key: string;
+          project_id: string | null;
+          action: "created" | "deleted" | "visibility" | "added" | "removed" | "switched";
+          enabled: boolean | null;
+          actor_id: string | null;
+          created_at: string;
+        };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: "feature_events_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "projects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       project_features: {
         Row: {
           project_id: string;

@@ -6,12 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/input";
 import { toast } from "@/components/ui/sonner";
 import { call } from "@/lib/call";
-import { cn, formatUtc } from "@/lib/utils";
+import { MAX_ATTACHMENT_BYTES, cn, formatUtc } from "@/lib/utils";
 import { replyToTicket } from "./actions";
 import type { TicketAttachment, TicketDetail } from "./actions";
 
 const MAX_FILES = 3;
-const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPT = "image/png,image/jpeg,image/gif,image/webp,application/pdf";
 
 const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
@@ -127,11 +126,10 @@ export function Composer({ ticket, onSent }: { ticket: TicketDetail; onSent: () 
   const note = mode === "note";
 
   function addFiles(list: FileList | null) {
-    const picked = [...(list ?? [])];
-    const tooBig = picked.find((f) => f.size > MAX_BYTES);
-    if (tooBig) setError(`${tooBig.name} is over 10 MB.`);
-    else setError(null);
-    setFiles((current) => [...current, ...picked.filter((f) => f.size <= MAX_BYTES)].slice(0, MAX_FILES));
+    const next = [...files, ...(list ?? [])].slice(0, MAX_FILES);
+    const tooBig = next.reduce((sum, f) => sum + f.size, 0) > MAX_ATTACHMENT_BYTES;
+    setError(tooBig ? "Files can be up to 4 MB in total. Choose smaller ones." : null);
+    if (!tooBig) setFiles(next);
     if (picker.current) picker.current.value = "";
   }
 
@@ -230,7 +228,7 @@ export function Composer({ ticket, onSent }: { ticket: TicketDetail; onSent: () 
         >
           <Paperclip aria-hidden /> Attach
         </Button>
-        <span className="text-support text-muted max-sm:hidden">Images or PDF, up to 3 × 10 MB</span>
+        <span className="text-support text-muted max-sm:hidden">Images or PDF, up to 3 files, 4 MB in total</span>
         <Button type="submit" className="ml-auto" disabled={busy} variant={note ? "secondary" : "default"}>
           {note ? <Lock aria-hidden /> : <Send aria-hidden />}
           {busy ? "Saving…" : note ? "Add note" : "Send reply"}

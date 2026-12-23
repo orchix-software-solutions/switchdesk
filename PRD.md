@@ -152,7 +152,7 @@ As a connected project, I want my current features so that my code shows the rig
 | FR-012 | Feature history | Each change shows who changed what, and when | P1 |
 | FR-013 | API reference page | Each endpoint has a working `curl` and TypeScript example | P1 |
 | FR-014 | Webhooks | Signed events are sent when a ticket changes, with retries | P2 |
-| FR-015 | Attachments | Images and PDFs up to 10 MB can be added to a ticket | P2 |
+| FR-015 | Attachments | Images and PDFs up to 4 MB can be added to a ticket | P2 |
 | FR-016 | Team members | An owner can invite people to specific projects | P2 |
 | FR-017 | Gradual rollout | A feature can be on for a percentage of users | P2 |
 

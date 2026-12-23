@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Pencil, Plus, ToggleRight, Trash2, X } from "lucide-react";
+import { Eye, History, Pencil, Plus, ToggleRight, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -235,9 +235,16 @@ export function FeaturesGrid({
           {selected && <p className="text-support text-muted">For {selected.name}. Pick another project in the sidebar.</p>}
         </div>
         {selected && (
-          <Button onClick={() => setEditing("new")}>
-            <Plus aria-hidden /> Add feature
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="secondary">
+              <Link href="/features/history">
+                <History aria-hidden /> History
+              </Link>
+            </Button>
+            <Button onClick={() => setEditing("new")}>
+              <Plus aria-hidden /> Add feature
+            </Button>
+          </div>
         )}
       </div>
 

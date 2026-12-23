@@ -23,7 +23,7 @@ POST ${baseUrl}/api/v1/tickets with a JSON body:
 Send an Idempotency-Key header with a UUID made once per form submission, and reuse it on retries so there are no duplicates.
 Returns 201 with { id, number, status, priority, subject, created_at }, or 200 if that key was already used.
 
-Optional file: POST ${baseUrl}/api/v1/tickets/{id}/attachments as multipart/form-data, one file in a field named "file". PNG, JPEG, GIF, WebP or PDF. Keep files under 4 MB.
+Optional file: POST ${baseUrl}/api/v1/tickets/{id}/attachments as multipart/form-data, one file in a field named "file". PNG, JPEG, GIF, WebP or PDF. Up to 4 MB.
 
 Build a "Help & Support" form that posts to my own server, which validates the input and then calls Switchdesk. If users are signed in, take the requester from the session, not from the form. If the form is public, rate-limit it.
 

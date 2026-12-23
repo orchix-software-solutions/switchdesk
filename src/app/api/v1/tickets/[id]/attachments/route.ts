@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { apiError, authenticate } from "@/lib/api-auth";
-import { MAX_ATTACHMENT_BYTES, readFile, storeAttachment } from "@/lib/attachments";
+import { readFile, storeAttachment } from "@/lib/attachments";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { MAX_ATTACHMENT_BYTES } from "@/lib/utils";
 
 const MULTIPART_OVERHEAD = 64 * 1024;
-const TOO_LARGE = "Files must be 10 MB or smaller.";
+const TOO_LARGE = "Files must be 4 MB or smaller.";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await authenticate(request, { secretOnly: true });
@@ -40,7 +41,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
     const ready = await readFile(file);
     if (!ready.ok) {
-      return ready.error.endsWith("over 10 MB.")
+      return ready.error.endsWith("over 4 MB.")
         ? apiError("too_large", { message: TOO_LARGE })
         : apiError("invalid_request", { fields: { file: ready.error } });
     }

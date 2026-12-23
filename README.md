@@ -7,7 +7,7 @@ One dashboard and one public API for running several projects. Each connected pr
 ## Features
 
 - **Shared inbox:** tickets from every project in one list, with filters, search, status, priority, replies and internal notes.
-- **Feature switches:** a grid of features and projects. Each feature is on, off or not added per project.
+- **Feature switches:** a grid of features and projects. Each feature is on, off or not added per project, and a history shows every change.
 - **Project logos:** upload one per project, or its initials show instead.
 - **Public API:** create tickets, attach files and read features, with per-project credentials.
 - **Email (optional):** new-ticket alerts, confirmations, replies and resolved/closed notices.
@@ -56,7 +56,7 @@ The base URL is `<site>/api/v1`. Send a credential with every request as `Author
 | Endpoint | Credential | Purpose |
 | --- | --- | --- |
 | `POST /tickets` | Secret | Create a ticket. Supports `Idempotency-Key` |
-| `POST /tickets/{id}/attachments` | Secret | Attach one image or PDF, up to 10 MB |
+| `POST /tickets/{id}/attachments` | Secret | Attach one image or PDF, up to 4 MB |
 | `GET /features` | Key or secret | Read this project's features. Supports `ETag` |
 
 Create a ticket:
@@ -115,7 +115,7 @@ scripts               Database and API integration tests
 1. Apply the migrations to the production database.
 2. Import the repo in Vercel with the Next.js preset.
 3. Add the environment variables for Production, with `NEXT_PUBLIC_SITE_URL` set to the live URL.
-4. In Supabase Auth, set the site URL, the redirect URL (`<site>/**`), sign-ups turned off, a minimum password length of 10, email confirmations and the templates from `supabase/templates`. `supabase/config.jsonc` lists these settings.
-5. Configure custom SMTP in Supabase. The built-in email service is rate-limited and not meant for production.
+4. In Supabase Auth, set the site URL, the redirect URL (`<site>/**`), sign-ups turned off, a minimum password length of 10, and email confirmations. `supabase/config.jsonc` holds these settings for this project: update its URLs, then run `bunx supabase config push`.
+5. Configure custom SMTP in Supabase. The built-in email service is rate-limited and not meant for production. You can then paste in the emails from `supabase/templates`, which work in any browser.
 6. Set `regions` in `vercel.json` to the Vercel region nearest your Supabase database. It is `bom1` (Mumbai) here; a distant region makes every page slow.
 7. Deploy, then test on the live URL: log in, create a project, send the `curl` ticket and find it in the inbox.
